@@ -55,7 +55,9 @@
             border: 1px solid #ccc;
             border-radius: 6px;
             box-sizing: border-box;
-            font-size: 16px;
+            font-size: 15px;
+            background-color: white;
+            color: #333;
         }
 
         #login-container button {
@@ -66,6 +68,7 @@
             border: none;
             border-radius: 6px;
             font-size: 16px;
+            font-weight: 600;
             cursor: pointer;
             transition: background 0.3s;
         }
@@ -76,7 +79,7 @@
 
         #error-msg {
             color: #d83b01;
-            margin-top: 10px;
+            margin-top: 12px;
             font-size: 14px;
             display: none;
         }
@@ -136,11 +139,21 @@
             background-color: rgba(255, 255, 255, 0.25);
         }
 
-        /* Estilo para la pestaña activa */
         .tab-btn.active {
             background-color: #0078d4;
             border-color: #0078d4;
             font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #user-badge {
+            font-size: 13px;
+            color: #c7d6f0;
         }
 
         header button.logout-btn {
@@ -180,7 +193,6 @@
     <!-- Pantalla de Acceso -->
     <div id="login-container">
         <div class="login-logos">
-            <!-- LOGOS EN EL LOGIN (Sustituye los enlaces de Google Drive aquí) -->
             <img src="https://lh3.googleusercontent.com/d/1n9bD3nXaotF1G21LYdfSTpQqgCStXaxg" alt="Logo BTL">
             <img src="https://lh3.googleusercontent.com/d/1Wczu0XHBY5S6uvDk06wKhpHuYU2KyxNF" alt="Logo Cliente">
         </div>
@@ -201,16 +213,15 @@
         </select>
 
         <input type="password" id="access-code" placeholder="Código de acceso">
-        <button type="button" onclick="verificarCodigo()">Entrar</button>
+        <button onclick="verificarCodigo()">Entrar</button>
         <div id="error-msg">Por favor completa todos los campos con un código válido.</div>
     </div>
 
-    <!-- Contenedor Principal (Oculto inicialmente) -->
+    <!-- Contenedor Principal -->
     <div id="dashboard-container">
         <header>
             <div class="header-left">
                 <div class="header-logos">
-                    <!-- LOGOS EN EL ENCABEZADO (Los mismos enlaces de Google Drive) -->
                     <img src="https://lh3.googleusercontent.com/d/1n9bD3nXaotF1G21LYdfSTpQqgCStXaxg" alt="Logo BTL">
                     <img src="https://lh3.googleusercontent.com/d/1Wczu0XHBY5S6uvDk06wKhpHuYU2KyxNF" alt="Logo Cliente">
                 </div>
@@ -218,11 +229,14 @@
                 <!-- PESTAÑAS DE NAVEGACIÓN INTERNA -->
                 <div class="header-tabs">
                     <button class="tab-btn active" onclick="cambiarPestana('powerbi', this)">📊 Dashboard de Inteligencia BTL</button>
-                    <!-- button class="tab-btn" onclick="cambiarPestana('formulario', this)">📝 Formulario de Auditoría</button> --!>
+                    <!-- <button class="tab-btn" onclick="cambiarPestana('formulario', this)">📝 Formulario de Auditoría</button> -->
                 </div>
             </div>
 
-            <button class="logout-btn" onclick="cerrarSesion()">Salir</button>
+            <div class="header-right">
+                <span id="user-badge"></span>
+                <button class="logout-btn" onclick="cerrarSesion()">Salir</button>
+            </div>
         </header>
 
         <!-- SECCIÓN 1: POWER BI -->
@@ -272,30 +286,25 @@
                 })
             }).catch(err => console.error("Error de registro:", err));
         }
-        
+
         function verificarCodigo() {
             const nombreVal = document.getElementById("user-name").value.trim();
             const regionVal = document.getElementById("user-region").value;
             const inputVal = document.getElementById("access-code").value.trim();
             const errorMsg = document.getElementById("error-msg");
-        
+
+            // Validar que nombre y región no estén vacíos
             if (nombreVal.length < 3 || !regionVal) {
                 errorMsg.textContent = "Por favor ingresa tu nombre completo y selecciona tu región.";
                 errorMsg.style.display = "block";
                 return;
             }
-        
+
             if (CLAVES_VALIDAS.includes(inputVal)) {
-                registrarEvento("Acceso Exitoso", nombreVal, regionVal, inputVal);
-                document.getElementById("login-container").style.display = "none";
-                document.getElementById("dashboard-container").style.display = "flex";
-                errorMsg.style.display = "none";
-            } else {
-                registrarEvento("Intento Fallido", nombreVal, regionVal, inputVal);
-                errorMsg.textContent = "Código incorrecto. Inténtalo de nuevo.";
-                errorMsg.style.display = "block";
-            }
-        }
+                sesionActual = { nombre: nombreVal, region: regionVal, clave: inputVal };
+                
+                // Registrar ingreso exitoso
+                registrarEvento("Ingreso Exitoso", nombreVal, regionVal, inputVal);
 
                 // Mostrar interfaz y badge de usuario
                 document.getElementById("user-badge").textContent = `${nombreVal} (${regionVal})`;
@@ -303,7 +312,7 @@
                 document.getElementById("dashboard-container").style.display = "flex";
                 errorMsg.style.display = "none";
             } else {
-                // Registrar intento fallido (muy útil para auditoría)
+                // Registrar intento fallido
                 registrarEvento("Intento Fallido", nombreVal, regionVal, inputVal);
                 
                 errorMsg.textContent = "Código incorrecto. Inténtalo de nuevo.";
@@ -319,24 +328,22 @@
         });
 
         function cambiarPestana(seccion, boton) {
-            document.querySelectorAll('.content-section').forEach(sec => {
-                sec.classList.remove('active');
-            });
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
 
             if (seccion === 'powerbi') {
                 document.getElementById('seccion-powerbi').classList.add('active');
+                registrarEvento("Viendo: Dashboard BTL", sesionActual.nombre, sesionActual.region, sesionActual.clave);
             } else if (seccion === 'formulario') {
                 document.getElementById('seccion-formulario').classList.add('active');
+                registrarEvento("Viendo: Formulario Auditoría", sesionActual.nombre, sesionActual.region, sesionActual.clave);
             }
 
             boton.classList.add('active');
         }
 
         function cerrarSesion() {
+            registrarEvento("Cerró Sesión", sesionActual.nombre, sesionActual.region, sesionActual.clave);
             document.getElementById("dashboard-container").style.display = "none";
             document.getElementById("login-container").style.display = "block";
             document.getElementById("access-code").value = "";
