@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Herramientas de Inteligencia BTL Latino</title>
+    <title>Herramientas de Inteligencia BTL</title>
     <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1n9bD3nXaotF1G21LYdfSTpQqgCStXaxg">
     <style>
         body {
@@ -93,7 +93,7 @@
         }
 
         header {
-            background-color: #071739;
+            background-color: #1b003a;
             color: white;
             padding: 10px 20px;
             display: flex;
@@ -153,7 +153,7 @@
 
         #user-badge {
             font-size: 13px;
-            color: #c7d6f0;
+            color: #d0c4e2;
         }
 
         header button.logout-btn {
@@ -226,10 +226,9 @@
                     <img src="https://lh3.googleusercontent.com/d/1Wczu0XHBY5S6uvDk06wKhpHuYU2KyxNF" alt="Logo Cliente">
                 </div>
                 
-                <!-- PESTAÑAS DE NAVEGACIÓN INTERNA -->
                 <div class="header-tabs">
-                    <button class="tab-btn active" onclick="cambiarPestana('powerbi', this)">📊 Dashboard de Inteligencia BTL</button>
-                    <!-- <button class="tab-btn" onclick="cambiarPestana('formulario', this)">📝 Formulario de Auditoría</button> -->
+                    <button class="tab-btn active" onclick="cambiarPestana('powerbiDB', this)">📊 Panel de Control - Nacional</button>
+                    <-- button class="tab-btn" onclick="cambiarPestana('powerbiTP', this)">📊 Tienda Perfecta</button -->
                 </div>
             </div>
 
@@ -239,18 +238,19 @@
             </div>
         </header>
 
-        <!-- SECCIÓN 1: POWER BI -->
-        <div id="seccion-powerbi" class="content-section active">
-            <iframe title="ReportePowerBI" src="https://app.powerbi.com/view?r=eyJrIjoiNWE5OWIzM2MtOTBlOC00OWNlLTk0NzItOTUxYWMxZTJkN2JlIiwidCI6IjliNzVhNTU3LWQ2MTMtNDgyOC1iYjNjLWU3NGRhN2EwOTk1ZCIsImMiOjR9" allowFullScreen="true"></iframe>
+        <!-- SECCIÓN 1: POWER BI DB -->
+        <div id="seccion-powerbiDB" class="content-section active">
+            <iframe title="ReportePowerBI-DB" src="https://app.powerbi.com/view?r=eyJrIjoiNWE5OWIzM2MtOTBlOC00OWNlLTk0NzItOTUxYWMxZTJkN2JlIiwidCI6IjliNzVhNTU3LWQ2MTMtNDgyOC1iYjNjLWU3NGRhN2EwOTk1ZCIsImMiOjR9" allowFullScreen="true"></iframe>
         </div>
 
-        <!-- SECCIÓN 2: FORMULARIO DE GOOGLE -->
-        <div id="seccion-formulario" class="content-section">
-            <iframe src="https://script.google.com/macros/s/AKfycbxiYrNCcdeOzAZbVfcPdrcQ3Yk1XJaePHUcylu1f331vlQ_MA52DoRAsQdQKEN_zZ4/exec" title="Objetivos - Equipo Mimesa / BTL"></iframe>
+        <!-- SECCIÓN 2: POWER BI TP -->
+        <div id="seccion-powerbiTP" class="content-section">
+            <iframe title="ReportePowerBI-TP" src="https://app.powerbi.com/view?r=eyJrIjoiMzc0MTNjNzQtNmQ2NS00YzRlLWFjYjUtMjIyN2I5Mjg0ZDhiIiwidCI6IjliNzVhNTU3LWQ2MTMtNDgyOC1iYjNjLWU3NGRhN2EwOTk1ZCIsImMiOjR9" allowFullScreen="true"></iframe>
         </div>
     </div>
 
     <script>
+        // REEMPLAZA ESTA URL CON LA DE TU GOOGLE APPS SCRIPT
         const TRACKER_URL = "https://script.google.com/macros/s/AKfycbzZPHfoaHr0yP6Qidr1zsMl3B6rpQzlQNzb-lCY7NVJrJIKRRO5rNwJGMZ4NRHMwwnO0g/exec";
         const CLAVES_VALIDAS = ["MUNCHY01", "2864", "BTL2026"]; 
 
@@ -312,7 +312,7 @@
                 document.getElementById("dashboard-container").style.display = "flex";
                 errorMsg.style.display = "none";
             } else {
-                // Registrar intento fallido
+                // Registrar intento fallido (muy útil para auditoría)
                 registrarEvento("Intento Fallido", nombreVal, regionVal, inputVal);
                 
                 errorMsg.textContent = "Código incorrecto. Inténtalo de nuevo.";
@@ -331,12 +331,12 @@
             document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
 
-            if (seccion === 'powerbi') {
-                document.getElementById('seccion-powerbi').classList.add('active');
-                registrarEvento("Viendo: Dashboard BTL", sesionActual.nombre, sesionActual.region, sesionActual.clave);
-            } else if (seccion === 'formulario') {
-                document.getElementById('seccion-formulario').classList.add('active');
-                registrarEvento("Viendo: Formulario Auditoría", sesionActual.nombre, sesionActual.region, sesionActual.clave);
+            if (seccion === 'powerbiDB') {
+                document.getElementById('seccion-powerbiDB').classList.add('active');
+                registrarEvento("Viendo: Panel Nacional", sesionActual.nombre, sesionActual.region, sesionActual.clave);
+            } else if (seccion === 'powerbiTP') {
+                document.getElementById('seccion-powerbiTP').classList.add('active');
+                registrarEvento("Viendo: Tienda Perfecta", sesionActual.nombre, sesionActual.region, sesionActual.clave);
             }
 
             boton.classList.add('active');
@@ -347,9 +347,11 @@
             document.getElementById("dashboard-container").style.display = "none";
             document.getElementById("login-container").style.display = "block";
             document.getElementById("access-code").value = "";
-            cambiarPestana('powerbi', document.querySelector('.tab-btn'));
+            cambiarPestana('powerbiDB', document.querySelector('.tab-btn'));
         }
     </script>
 
+</body>
+</html>
 </body>
 </html>
