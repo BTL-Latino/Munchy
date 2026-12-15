@@ -184,10 +184,24 @@
             <img src="https://lh3.googleusercontent.com/d/1Wczu0XHBY5S6uvDk06wKhpHuYU2KyxNF" alt="Logo Cliente">
         </div>
         <h2>Acceso Restringido</h2>
-        <p style="color: #666; font-size: 14px; margin-bottom: 20px;">Introduce tu código de acceso para visualizar el panel.</p>
+        <p style="color: #666; font-size: 14px; margin-bottom: 20px;">Identifícate e introduce tu código de acceso.</p>
+        
+        <input type="text" id="user-name" placeholder="Nombre y Apellido" required>
+        
+        <select id="user-region">
+            <option value="" disabled selected>Selecciona tu Región</option>
+            <option value="Capital / Gran Caracas">Capital / Gran Caracas</option>
+            <option value="Central">Central</option>
+            <option value="Occidente">Occidente</option>
+            <option value="Oriente">Oriente</option>
+            <option value="Andes">Andes</option>
+            <option value="Guayana">Guayana</option>
+            <option value="Nacional / Gerencia">Nacional / Gerencia</option>
+        </select>
+
         <input type="password" id="access-code" placeholder="Código de acceso">
         <button onclick="verificarCodigo()">Entrar</button>
-        <div id="error-msg">Código incorrecto. Inténtalo de nuevo.</div>
+        <div id="error-msg">Por favor completa todos los campos con un código válido.</div>
     </div>
 
     <!-- Contenedor Principal (Oculto inicialmente) -->
@@ -222,11 +236,54 @@
     </div>
 
     <script>
+        const TRACKER_URL = "https://script.google.com/macros/s/AKfycbzZPHfoaHr0yP6Qidr1zsMl3B6rpQzlQNzb-lCY7NVJrJIKRRO5rNwJGMZ4NRHMwwnO0g/exec";
         const CLAVES_VALIDAS = ["MUNCHY01", "2864", "BTL2026"]; 
 
+        let visitanteIP = "Obteniendo...";
+        let sesionActual = { nombre: "", region: "", clave: "" };
+
+        // 1. Obtener la IP silenciosamente apenas carga la página
+        document.addEventListener("DOMContentLoaded", async () => {
+            try {
+                const res = await fetch("https://api.ipify.org?format=json");
+                const data = await res.json();
+                visitanteIP = data.ip;
+            } catch (e) {
+                visitanteIP = "Bloqueada por navegador";
+            }
+        });
+
+        // 2. Función central para enviar registros al Google Sheet
+        function registrarEvento(evento, nombre, region, clave) {
+            if (!TRACKER_URL || TRACKER_URL.includes("PEGA_AQUI")) return;
+
+            fetch(TRACKER_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    nombre: nombre,
+                    region: region,
+                    clave: clave,
+                    ip: visitanteIP,
+                    evento: evento,
+                    userAgent: navigator.userAgent
+                })
+            }).catch(err => console.error("Error de registro:", err));
+        }
+        
         function verificarCodigo() {
+            const nombreVal = document.getElementById("user-name").value.trim();
+            const regionVal = document.getElementById("user-region").value;
             const inputVal = document.getElementById("access-code").value.trim();
             const errorMsg = document.getElementById("error-msg");
+
+            // Validar que nombre y región no estén vacíos
+            if (nombreVal.length < 3 || !regionVal) {
+                errorMsg.textContent = "Por favor ingresa tu nombre completo y selecciona tu región.";
+                errorMsg.style.display = "block";
+                return;
+            }
 
             if (CLAVES_VALIDAS.includes(inputVal)) {
                 document.getElementById("login-container").style.display = "none";
@@ -237,10 +294,25 @@
             }
         }
 
-        document.getElementById("access-code").addEventListener("keypress", function(event) {
-            if (event.key === "Enter") {
-                verificarCodigo();
+                // Mostrar interfaz y badge de usuario
+                document.getElementById("user-badge").textContent = `${nombreVal} (${regionVal})`;
+                document.getElementById("login-container").style.display = "none";
+                document.getElementById("dashboard-container").style.display = "flex";
+                errorMsg.style.display = "none";
+            } else {
+                // Registrar intento fallido (muy útil para auditoría)
+                registrarEvento("Intento Fallido", nombreVal, regionVal, inputVal);
+                
+                errorMsg.textContent = "Código incorrecto. Inténtalo de nuevo.";
+                errorMsg.style.display = "block";
             }
+        }
+
+        // Permitir Enter en cualquiera de los inputs
+        ["user-name", "access-code"].forEach(id => {
+            document.getElementById(id).addEventListener("keypress", function(event) {
+                if (event.key === "Enter") verificarCodigo();
+            });
         });
 
         function cambiarPestana(seccion, boton) {
