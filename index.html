@@ -201,7 +201,7 @@
         </select>
 
         <input type="password" id="access-code" placeholder="Código de acceso">
-        <button onclick="verificarCodigo()">Entrar</button>
+        <button type="button" onclick="verificarCodigo()">Entrar</button>
         <div id="error-msg">Por favor completa todos los campos con un código válido.</div>
     </div>
 
@@ -278,19 +278,21 @@
             const regionVal = document.getElementById("user-region").value;
             const inputVal = document.getElementById("access-code").value.trim();
             const errorMsg = document.getElementById("error-msg");
-
-            // Validar que nombre y región no estén vacíos
+        
             if (nombreVal.length < 3 || !regionVal) {
                 errorMsg.textContent = "Por favor ingresa tu nombre completo y selecciona tu región.";
                 errorMsg.style.display = "block";
                 return;
             }
-
+        
             if (CLAVES_VALIDAS.includes(inputVal)) {
+                registrarEvento("Acceso Exitoso", nombreVal, regionVal, inputVal);
                 document.getElementById("login-container").style.display = "none";
                 document.getElementById("dashboard-container").style.display = "flex";
                 errorMsg.style.display = "none";
             } else {
+                registrarEvento("Intento Fallido", nombreVal, regionVal, inputVal);
+                errorMsg.textContent = "Código incorrecto. Inténtalo de nuevo.";
                 errorMsg.style.display = "block";
             }
         }
